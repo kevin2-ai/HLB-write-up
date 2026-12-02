@@ -1,3 +1,39 @@
+# Introduction : cookies et méthodes GET / POST
+
+Avant de regarder les deux exemples de vulnérabilités ci-dessous, voici le contexte nécessaire pour les comprendre.
+
+## A. Client et serveur
+
+- **Client** : le navigateur de l'utilisateur. C'est lui qui envoie les requêtes.
+- **Serveur** : la machine distante qui répond. Tout ce qui est stocké côté client (cookies, HTML, JavaScript) peut être lu, et parfois modifié, par l'utilisateur lui-même.
+
+## B. Les méthodes GET et POST
+
+| | GET | POST |
+|---|---|---|
+| **Rôle** | Demander une information | Envoyer des données |
+| **Où voyagent les données** | Dans l'URL (visible, gardée dans l'historique) | Dans le corps de la requête (pas dans l'URL) |
+| **Exemple** | Une recherche, l'ouverture d'une page | Un formulaire de connexion, l'envoi d'un mot de passe |
+
+⚠️ POST n'est pas automatiquement sécurisé : sans HTTPS, ou avec un proxy comme Burp Suite, les données envoyées en POST restent lisibles et modifiables.
+
+## C. Les cookies
+
+Un cookie est une petite information envoyée par le serveur, que le navigateur du client **stocke** et **renvoie automatiquement** à chaque requête suivante vers ce site. Il sert généralement à garder une utilisateur connecté (session) ou à retenir une préférence.
+
+- Un cookie a toujours un **nom** et une **valeur**.
+- Il est stocké **côté client** : l'utilisateur peut le consulter et le modifier (via F12, ou un proxy).
+- Le serveur **doit vérifier** ce qu'il reçoit, et ne jamais faire une confiance aveugle à la valeur d'un cookie.
+- Trois protections existent et doivent être vérifiées : `HttpOnly` (empêche le JavaScript de lire le cookie), `Secure` (envoi uniquement en HTTPS), `SameSite` (limite l'envoi depuis un autre site).
+
+⚠️ Un cookie **encodé** (par exemple en Base64) n'est **pas protégé** : l'encodage change la forme d'une donnée, pas l'accès à celle-ci. Il n'y a pas de clé secrète, donc n'importe qui peut le décoder. Seul un vrai **chiffrement avec clé** protège une donnée.
+
+---
+
+Les deux exemples ci-dessous montrent concrètement comment ces notions sont exploitées quand elles sont mal appliquées.
+
+---
+
 # 1-2 Cookie Monster Secret Recipe : secret encodé en Base64 dans un cookie
 
 | Champ | Valeur |
